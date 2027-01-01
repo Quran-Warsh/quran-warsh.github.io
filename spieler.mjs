@@ -1,11 +1,11 @@
-// Spielt al-Hosari nach Warsh direkt in der Seite. Es sind dieselben Dateien wie im Podcast (Apple Podcasts, id1546238736).
+// Spielt al-Hosari nach Warsh direkt in der Seite. Die Dateien kommen von mp3quran.net. In der Podcast-Fassung (Apple Podcasts, id1546238736) fehlen Teile von Sure 4 und 54.
 // Der Tipp auf den Kopfhörer startet sofort, auch bei gesperrtem Bildschirm läuft es weiter. Liegt eine eigene Datei auf dem Gerät, spielt die, sonst kommt sie aus dem Internet.
-const QUELLE = s => "https://podcasts.qurancentral.com/mahmoud-khalil-al-husary-warsh/qurancentral.com-" + String(s).padStart(3, "0") + ".mp3";
+export const QUELLE = s => "https://cdn.mp3quran.net/download/audio/mahmoud-husary/r3/" + String(s).padStart(3, "0") + ".mp3";
 const $ = id => document.getElementById(id);
 const zeit = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s; };
 const bild = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + "</svg>", AN = bild('<path d="M7 4l13 8-13 8z"/>'), HALT = bild('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>');
 
-export function spielerBauen({ name, folge, toene, ablegen }) {
+export function spielerBauen({ name, folge, toene, ablegen, holen }) {
   const a = new Audio(); a.preload = "none"; let sure = 0, zieht = false, url = null;
   const quelle = s => { if (url) URL.revokeObjectURL(url); url = toene.has(s) ? URL.createObjectURL(toene.get(s)) : null; return url || QUELLE(s); };
   try { a.loop = localStorage.getItem("koran-wiederholen") === "1"; } catch (e) {}
@@ -34,10 +34,11 @@ export function spielerBauen({ name, folge, toene, ablegen }) {
   $("span").onclick = () => laeuft() ? a.pause() : los();
   $("spzur").onclick = () => springe(a.currentTime - 10);
   $("spwdh").onclick = () => { a.loop = !a.loop; try { localStorage.setItem("koran-wiederholen", a.loop ? "1" : "0"); } catch (e) {} zeigen(); };
+  $("spholen").onclick = e => { e.preventDefault(); holen(sure); };
   $("speigen").onclick = () => $("tondatei").click();
   $("tondatei").onchange = async () => { const f = $("tondatei").files[0], s = sure; $("tondatei").value = ""; if (f && s && await ablegen(s, f) && s === sure) { a.src = quelle(s); los(); } };
   $("spzu").onclick = () => { sure = 0; a.pause(); a.removeAttribute("src"); a.load(); fehler(false); zeigen(); };
   $("sport").oninput = () => { zieht = true; $("spjetzt").textContent = zeit($("sport").value / 1000 * a.duration); };
   $("sport").onchange = () => { zieht = false; springe($("sport").value / 1000 * a.duration); };
-  return { start, laeuft };
+  return { start, laeuft, zeigen };
 }

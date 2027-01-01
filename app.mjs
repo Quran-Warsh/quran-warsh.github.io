@@ -3,7 +3,7 @@ import { umbruch } from "./umbruch.mjs";
 import * as lager from "./lager.mjs";
 import { berichtigt } from "./korrektur.mjs";
 import * as umzug from "./umzug.mjs";
-import { spielerBauen } from "./spieler.mjs";
+import { spielerBauen, QUELLE } from "./spieler.mjs";
 
 // Das PDF lädt man einmal vom eigenen Gerät hinein, es liegt danach in der IndexedDB. verse.json: Lage jeder Zeile und jedes Verses, in Zehntausendstel der PDF-Seite.
 // zeilen: [Seite, oben, unten, links, rechts]; suren: { n Name, k Kopfzeile, a erste Zeile, v: [[Zeile, linke Kante des Verszeichens]] }.
@@ -28,7 +28,7 @@ const svg = d => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 const HOEREN = svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>'), HAKEN = svg('<path d="M6.5 12.5l3.5 3.5 7.5-8"/>'), NADEL = svg('<path class="f" d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 15v5"/>');
 const hoerLink = (s, c, text) => { const b = btn(c, text, () => spieler.start(s)); if (!text) { b.innerHTML = HOEREN; b.setAttribute("aria-label", suren[s - 1].n + " von al-Hosari anhören"); } return b; };
 
-const spieler = spielerBauen({ name: s => suren[s - 1].n, folge: folgeVon, toene: lager.toene, ablegen: (s, f) => tonAblegen(s, f) });
+const spieler = spielerBauen({ name: s => suren[s - 1].n, folge: folgeVon, toene: lager.toene, ablegen: (s, f) => tonAblegen(s, f), holen: s => eineLaden(s) });
 
 // ---- Verse. s und v zählen ab 1.
 const nV = s => suren[s - 1].v.length;
@@ -499,7 +499,7 @@ addEventListener("hashchange", weg2);
 const leer = () => !secs.size && !Object.keys(marken.kann).length && !Object.keys(marken.pin).length;
 async function paketLaden(file) {
   if (!file) return;
-  $("paket").disabled = true; $("lagerstand").textContent = "Wird geladen …";
+  $("paket").disabled = $("paket1").disabled = true; $("lagerstand").textContent = $("startstand").textContent = "Wird geladen …";
   try {
     const p = await lager.lesen(file), vorher = allesAls(), hatte = !leer();
     if (p.pdf && localStorage.getItem("koran-nurpdf")) { p.stand = null; localStorage.removeItem("koran-nurpdf"); } // Der Stand kam schon mit dem Umzug, das Paket kann einen älteren enthalten
@@ -507,9 +507,9 @@ async function paketLaden(file) {
     if (p.stand) { uebernehmen(p.stand); sichern(); }
     uebersicht(); toast(p.stand ? "Geladen, dein Stand ist da." : "Die PDF ist geladen.", p.stand && hatte ? () => { uebernehmen(vorher); sichern(); uebersicht(); } : null);
   } catch (e) { toast(e.lesbar || "Die Datei ließ sich nicht laden."); }
-  $("paket").disabled = false; $("datei").value = ""; lagerZeigen();
+  $("paket").disabled = $("paket1").disabled = false; $("datei").value = ""; lagerZeigen();
 }
-$("paket").onclick = () => $("datei").click(); $("datei").onchange = () => paketLaden($("datei").files[0]);
+$("paket").onclick = $("paket1").onclick = () => $("datei").click(); $("datei").onchange = () => paketLaden($("datei").files[0]);
 $("sicherung").onclick = async () => {
   try { if (await lager.sichern(allesAls())) { try { localStorage.setItem("koran-gesichert", Date.now()); } catch (e) {} lagerZeigen(); } }
   catch (e) { if (e.name !== "AbortError") toast("Die Sicherung ließ sich nicht speichern."); }
@@ -534,11 +534,11 @@ async function umzugAnnehmen() {
       if (!lager.da) localStorage.setItem("koran-nurpdf", "1"); for (const n of MERK) if (typeof merk?.[n] === "string") localStorage.setItem(n, merk[n]); }
     else if (JSON.stringify(stand) !== JSON.stringify(allesAls())) toast("Hier gibt es schon einen Lernstand, er bleibt.", nimm, "Ersetzen");
   }
-  $("startinfo").textContent = "Dein Lernstand ist da. PDF und Aufnahmen kommen gerade an, lass beide Tabs offen …"; $("paket").disabled = true;
+  $("startinfo").textContent = "Dein Lernstand ist da. PDF und Aufnahmen kommen gerade an, lass beide Tabs offen …"; $("paket1").disabled = true;
   const d = await u.daten; let n = 0, heil = !!d;
   try { if (d?.pdf && !lager.da) { await lager.pdfAblegen(new Uint8Array(d.pdf)); localStorage.removeItem("koran-nurpdf"); laden = null; doc = null; } } catch (e) { heil = false; }
   for (const [s, f] of Array.isArray(d?.toene) ? d.toene : []) if (suren[s - 1] && f instanceof Blob) { if (lager.toene.has(s) || await tonAblegen(s, f)) n++; else heil = false; }
-  $("paket").disabled = false; $("startinfo").textContent = "Dein Lernstand ist da, aber die PDF kam nicht an. Wähle dafür die Datei „Koran lernen Paket“ aus, dein Lernstand bleibt dabei erhalten."; lagerZeigen();
+  $("paket1").disabled = false; $("startinfo").textContent = "Dein Lernstand ist da, aber die PDF kam nicht an. Wähle dafür die Datei „Koran lernen Paket“ aus, dein Lernstand bleibt dabei erhalten."; lagerZeigen();
   if (lager.da && heil) { u.fertig(); toast("Umzug geschafft: Lernstand, PDF" + (n ? " und " + (n === 1 ? "1 Aufnahme" : n + " Aufnahmen") : "") + " sind da."); }
 }
 // ---- Eigene Aufnahmen
@@ -549,15 +549,62 @@ async function tonAblegen(s, f) {
 $("toene").onclick = () => $("tondateien").click();
 $("tondateien").onchange = async () => {
   const fs = [...$("tondateien").files], offen = []; let n = 0; $("tondateien").value = ""; if (!fs.length) return; $("toene").disabled = true;
-  for (const f of fs) { const s = lager.sureAus(f.name); $("lagerstand").textContent = "Aufnahme " + (n + offen.length + 1) + " von " + fs.length + " wird abgelegt …"; if (!s) offen.push(f.name); else if (await tonAblegen(s, f)) n++; else break; }
-  $("toene").disabled = false; lagerZeigen();
+  for (const f of fs) { const s = lager.sureAus(f.name); $("lagerstand").textContent = "Aufnahme " + (n + offen.length + 1) + " von " + fs.length + " …"; if (!s) offen.push(f.name); else if (await tonAblegen(s, f)) n++; else break; }
+  $("toene").disabled = false; $("lagerstand").textContent = ""; lagerZeigen();
   if (n || offen.length) toast((n === 1 ? "1 Aufnahme" : n + " Aufnahmen") + " auf dem Gerät." + (offen.length ? " Ohne Nummer der Sure im Namen: " + offen.slice(0, 2).join(", ") + (offen.length > 2 ? " und " + (offen.length - 2) + " weitere" : "") + "." : ""));
 };
-async function lagerZeigen() {
-  const an = await lager.offline(); $("sicherung").hidden = $("toene").hidden = !lager.da; $("start").hidden = lager.da; if (lager.da) $("pinteil").before($("lager")); else $("start").after($("lager"));
-  let wann = 0; try { wann = +localStorage.getItem("koran-gesichert"); } catch (e) {}
-  $("lagerstand").textContent = !lager.da ? "" : (an ? "Alles ist auf diesem Gerät, du kannst offline lernen." : "Die App wird noch auf dem Gerät gespeichert. Lass sie kurz mit Internet offen.") + (lager.da && lager.toene.size ? " Aufnahmen auf dem Gerät: " + lager.toene.size + " von 114." : "") + (wann ? " Letzte Sicherung: " + new Date(wann).toLocaleDateString("de-DE") + "." : "");
-  $("paket").className = lager.da ? "box" : "main"; $("paket").textContent = lager.da ? "Paket laden" : "Paket auswählen";
+// Alle Suren aus dem Internet auf das Gerät laden. Die kurzen vom Ende kommen zuerst. Was schon da ist, bleibt, deshalb geht es nach einer Pause dort weiter.
+let lader = null, geladen = 0;
+const warte = (ms, signal) => new Promise(r => { setTimeout(r, ms); signal.addEventListener("abort", r); });
+const imBild = () => document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener("visibilitychange", f); r(); } }; document.addEventListener("visibilitychange", f); }) : null;
+async function tonHolen(s, signal) {
+  const r = await fetch(QUELLE(s), { signal }); if (!r.ok || !r.body) throw new Error("Netz");
+  const teile = [], l = r.body.getReader(), soll = +r.headers.get("content-length"); let n = 0;
+  try { for (let t; !(t = await l.read()).done;) { teile.push(t.value); n += t.value.length; geladen += t.value.length; ladeZeigen(); } if (soll && n !== soll) throw new Error("Unvollständig"); }
+  catch (e) { geladen -= n; throw e; }
+  return new Blob(teile, { type: "audio/mpeg" });
 }
-speicherStart(); await Promise.all([lager.pdf().catch(() => {}), lager.toeneLaden().catch(() => {})]); uebersicht(); weg2(); abgleich(); lagerZeigen(); umzugZeigen(); umzugAnnehmen(); lager.bereitWenn(lagerZeigen, () => !spieler.laeuft() && $("sheet").hidden, () => toast("Eine neue Fassung der App ist da.", () => location.reload(), "Neu laden"));
+async function alleLaden() {
+  if (lader) { lader.abort(); return; }
+  const offen = suren.map((x, i) => i + 1).filter(s => !lager.toene.has(s)); if (!offen.length) return;
+  const l = lader = new AbortController(), sig = l.signal; let grund = "", wach = null; geladen = 0; lagerZeigen();
+  const wachen = async () => { try { if (!document.hidden) wach = await navigator.wakeLock.request("screen"); } catch (e) {} }; wachen(); document.addEventListener("visibilitychange", wachen);
+  const einer = async () => {
+    while (offen.length && !sig.aborted) {
+      const s = offen.pop(); if (lager.toene.has(s)) continue;
+      for (let mal = 1; !sig.aborted; mal++) {
+        let b = null; await imBild();
+        try { b = await tonHolen(s, sig); }
+        catch (e) { if (sig.aborted) return; if (document.hidden) { mal = 0; continue; } if (mal < 4) { await warte(mal * 1500, sig); continue; } grund = "Die Verbindung ist abgerissen. Tippe noch einmal, es geht dort weiter."; l.abort(); return; }
+        if (sig.aborted) return; if (!lager.toene.has(s) && !await tonAblegen(s, b)) { grund = "-"; l.abort(); } break;
+      }
+    }
+  };
+  await Promise.all([einer(), einer()]); document.removeEventListener("visibilitychange", wachen); wach?.release?.().catch(() => {});
+  lader = null; lagerZeigen(); if (grund) { if (grund !== "-") toast(grund); } else if (!sig.aborted) toast("Alle 114 Suren sind auf dem Gerät.");
+}
+$("alle").onclick = alleLaden;
+const einzeln = new Set();
+async function eineLaden(s) {
+  if (!s || lager.toene.has(s) || einzeln.has(s)) return; einzeln.add(s); toast(name(s) + " wird geladen …");
+  try { const b = await tonHolen(s); if (await tonAblegen(s, b)) toast(name(s) + " ist auf dem Gerät."); } catch (e) { toast("Die Aufnahme ließ sich nicht laden. Prüfe die Verbindung."); }
+  einzeln.delete(s); spieler.zeigen();
+}
+function ladeZeigen() {
+  const n = lager.toene.size; $("tonstand").textContent = n + " von 114" + (lader ? ", " + Math.round(geladen / 1e6) + " MB geladen" : " auf dem Gerät");
+  $("balken").hidden = !lader; $("balken").firstElementChild.style.width = n / 1.14 + "%";
+}
+async function lagerZeigen() {
+  const an = await lager.offline(), n = lager.toene.size; $("start").hidden = lager.da; $("menue").hidden = !lager.da; if (!lager.da) menue(false);
+  let wann = 0; try { wann = +localStorage.getItem("koran-gesichert"); } catch (e) {}
+  $("wann").textContent = wann ? "Zuletzt " + new Date(wann).toLocaleDateString("de-DE") : ""; $("startstand").textContent = "";
+  $("alle").querySelector("b").textContent = lader ? "Laden anhalten" : n > 113 ? "Alle Suren geladen" : n ? "Restliche Suren laden" : "Alle Suren laden"; $("alle").disabled = !lader && n > 113; ladeZeigen();
+  if (!$("toene").disabled) $("lagerstand").textContent = an ? "" : "Die App wird noch gespeichert. Lass sie kurz mit Internet offen.";
+}
+// Das Menü oben rechts. Ein Tipp daneben schließt es.
+function menue(auf) { $("lager").hidden = !auf; $("menue").setAttribute("aria-expanded", auf); }
+$("menue").onclick = () => menue($("lager").hidden);
+document.addEventListener("click", e => { if (!$("lager").hidden && !e.target.closest("#lager,#menue,#toast,input[type=file]")) menue(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lager").hidden) { menue(false); $("menue").focus(); } });
+speicherStart(); await Promise.all([lager.pdf().catch(() => {}), lager.toeneLaden().catch(() => {})]); uebersicht(); weg2(); abgleich(); lagerZeigen(); umzugZeigen(); umzugAnnehmen(); lager.bereitWenn(lagerZeigen, () => !spieler.laeuft() && !lader && $("sheet").hidden, () => toast("Eine neue Fassung der App ist da.", () => location.reload(), "Neu laden"));
 if (lager.da) holen().catch(() => {});

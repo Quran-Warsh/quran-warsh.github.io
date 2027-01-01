@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'; media-src https://podcasts.qurancentral.com blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' https://cdn.mp3quran.net/download/audio/mahmoud-husary/r3/; media-src https://cdn.mp3quran.net/download/audio/mahmoud-husary/r3/ blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quran Warsh">
 <link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./symbol-180.png"><link rel="icon" href="./symbol-192.png">
@@ -129,7 +129,12 @@ select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10p
 #toast{position:fixed;left:16px;right:16px;bottom:20px;z-index:7;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px}
 #toast span{flex:1}#toast button{font-weight:600;min-height:40px;padding:0 8px;text-decoration:underline}
 .hinweis{border:2px solid var(--green);border-radius:14px;padding:14px;margin:16px 0}.hinweis b{font-size:18px}.hinweis p{margin:4px 0 0;color:var(--gray)}.hinweis a{color:var(--green);font-weight:600;min-height:44px;display:inline-flex;align-items:center}.hinweis .main{width:100%;margin-top:12px}
-#lager{margin-top:16px}#lager .acts{margin:0}#lager .acts>*{flex:1 1 150px;min-height:48px}
+/* Menü oben rechts: Aufnahmen und Sicherung */
+#top{position:relative}#top .box{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}#menue[aria-expanded=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+#lager{position:absolute;right:0;top:calc(100% + 8px);z-index:3;width:min(340px,100%);padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #00000033;transform-origin:top right;animation:auf .16s ease-out}@keyframes auf{from{opacity:0;transform:scale(.94)}}
+#lager button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 12px;border-radius:11px;text-align:start}#lager button+button{border-top:1px solid var(--line);border-radius:0}#lager button:disabled{opacity:.5}#lager svg{flex:none;color:var(--green)}
+#lager span{flex:1;min-width:0}#lager b{display:block;font-weight:600}#lager small{display:block;color:var(--gray);font-size:14px;font-variant-numeric:tabular-nums}#lager small:empty,#lagerstand:empty,#startstand:empty{display:none}#balken{display:block;margin-top:8px}#balken[hidden]{display:none}#lagerstand{margin:4px 12px 8px;color:var(--gray);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#filter{margin-top:28px}
 #bar{padding-top:env(safe-area-inset-top)}#home{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(60px + env(safe-area-inset-bottom))}#panel>div{padding-bottom:calc(20px + env(safe-area-inset-bottom))}#toast{bottom:calc(20px + env(safe-area-inset-bottom) + var(--unten,0px))}
 /* Abspielen: liegt unten, im Lernmodus über dem Lernfeld */
 #spieler{position:fixed;left:0;right:0;bottom:var(--feld,0px);z-index:4;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px #0000001a}
@@ -138,23 +143,27 @@ select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10p
 #spreihe .box{flex:none;padding:0;width:42px;display:flex;align-items:center;justify-content:center}#spreihe .box[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
 #spzeit{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray);font-variant-numeric:tabular-nums}#spzeit input{flex:1;height:32px;margin:0;accent-color:var(--green)}
 #spfehler{margin:4px 0;font-size:14px}#spfehler a,#spfehler button{color:var(--green);text-decoration:underline;min-height:40px;margin-right:12px;display:inline-flex;align-items:center}
-#toene{width:100%;min-height:48px;margin-top:8px}
 @media(max-height:480px){.lernt #spzeit{display:none}}
 #spreihe #span{background:var(--green);border-color:var(--green);color:var(--on)}a.box{color:inherit}@media(max-width:350px){#spzur{display:none!important}}
 body.spielt{padding-bottom:110px}
 </style></head><body>
 
 <main id="home">
-<div id="top"><h1>Quran Warsh</h1><button class="mode box" type="button">Dunkel</button></div>
+<div id="top"><h1>Quran Warsh</h1><button class="mode icon box" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="display:block;margin:auto"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button><button id="menue" class="box" type="button" aria-label="Daten und Sicherung" aria-expanded="false" aria-controls="lager" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 14.2H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.3l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9.9 3.2V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div id="lager" role="group" aria-label="Daten und Sicherung" hidden>
+<button id="alle" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span><b>Alle Suren laden</b><small id="tonstand" role="status"></small><i id="balken" class="track" hidden><i></i></i></span></button>
+<button id="toene" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span><b>Eigene Aufnahmen wählen</b></span></button>
+<button id="sicherung" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg><span><b>Sicherung speichern</b><small id="wann"></small></span></button>
+<button id="paket" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg><span><b>Sicherung oder Paket laden</b></span></button>
+<p id="lagerstand" role="status"></p></div>
+<input id="datei" type="file" hidden><input id="tondateien" type="file" accept="audio/*,.mp3,.m4a" multiple hidden></div>
 <div id="umzug" class="hinweis" hidden><b>Neue Adresse</b><p>Diese App wohnt jetzt auf quran-warsh.github.io. Übertrage deinen Lernstand, die PDF und deine Aufnahmen einmal dorthin. Du brauchst dafür Internet.</p><button class="main" type="button">Alles übertragen</button></div>
-<div id="start" class="hinweis" hidden><b>Einmal einrichten</b><p id="startinfo">Wähle die Datei „Koran lernen Paket“ aus. Danach läuft alles ohne Internet. PDF und Stand bleiben auf diesem Gerät.</p><p><a id="holen" hidden>Daten von der alten Adresse holen</a></p></div>
+<div id="start" class="hinweis" hidden><b>Einmal einrichten</b><p id="startinfo">Wähle die Datei „Koran lernen Paket“ aus. Danach läuft alles ohne Internet. PDF und Stand bleiben auf diesem Gerät.</p><button id="paket1" class="main" type="button">Paket auswählen</button><p id="startstand" role="status"></p><p><a id="holen" hidden>Daten von der alten Adresse holen</a></p></div>
 <h2>Meine Abschnitte</h2>
 <div id="secs"><p class="note">Lädt …</p></div>
 <button id="neu" class="box" type="button">Neuer Abschnitt</button>
-<div id="lager"><div class="acts"><button id="paket" class="box" type="button">Paket laden</button><button id="sicherung" class="box" type="button" hidden>Sicherung speichern</button></div><button id="toene" class="box" type="button" hidden>Eigene Aufnahmen laden</button><p id="lagerstand" class="note" role="status"></p><input id="datei" type="file" hidden><input id="tondateien" type="file" accept="audio/*,.mp3,.m4a" multiple hidden></div>
 <div id="pinteil" hidden><h2>Angepinnt</h2><div id="pins"></div></div>
-<h2>Alle Suren</h2>
-<p class="note">Kreis: kann ich. Nadel: oben anpinnen. Kopfhörer: al-Hosari nach Warsh. Ohne Internet spielen nur eigene, geladene Aufnahmen.</p>
+<h2 class="sr">Alle Suren</h2>
 <div id="filter"><button type="button" data-f="alle">Alle</button><button type="button" data-f="kann">Abgehakt</button><button type="button" data-f="offen">Offen</button></div>
 <p id="leer" class="note" hidden>Noch keine Sure abgehakt.</p>
 <div id="suras"></div>
@@ -207,10 +216,10 @@ body.spielt{padding-bottom:110px}
 <button id="spzur" class="box" type="button" aria-label="10 Sekunden zurück">−10</button>
 <button id="span" class="box" type="button" aria-label="Anhalten"></button>
 <button id="spwdh" class="box" type="button" aria-label="Sure wiederholen" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg></button>
-<a id="spholen" class="box" target="_blank" rel="noopener" aria-label="Aufnahme öffnen und in Dateien sichern"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>
+<a id="spholen" class="box" target="_blank" rel="noopener" aria-label="Diese Sure auf dem Gerät speichern"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></a>
 <button id="spzu" class="box" type="button" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="spzeit"><span id="spjetzt">0:00</span><input id="sport" type="range" min="0" max="1000" value="0" aria-label="Stelle in der Aufnahme"><span id="spende"></span></div>
-<p id="spfehler" hidden>Ohne Internet spielt hier nur eine Aufnahme, die auf dem Gerät liegt. <button id="speigen" type="button">Datei für diese Sure wählen</button> <a target="_blank" rel="noopener">Apple Podcasts</a></p><input id="tondatei" type="file" accept="audio/*,.mp3,.m4a" hidden>
+<p id="spfehler" hidden>Diese Sure ist noch nicht auf dem Gerät. <button id="speigen" type="button">Datei wählen</button> <a target="_blank" rel="noopener">Apple Podcasts</a></p><input id="tondatei" type="file" accept="audio/*,.mp3,.m4a" hidden>
 </div></section>
 <div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
 
